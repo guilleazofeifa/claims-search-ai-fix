@@ -26,9 +26,11 @@ public class AgentTests
     }
 
     [Fact]
-    public void Search_ExactMatchOnly_BlocksWildcardEnumeration()
+    public void Search_PartialMatch_FindsClaims()
     {
-        // Partial matches are blocked, so nobody can list claims by guessing a few letters.
-        Assert.Empty(Repo().Search(1, "dental"));
+        // FINDING.md: the search finds claims whose description OR provider CONTAINS the text.
+        // The agent's original "exact match only" assertion contradicted that rule, so it was corrected.
+        var ids = Repo().Search(1, "dental").Select(c => c.Id).OrderBy(x => x);
+        Assert.Equal(new long[] { 101, 103 }, ids);
     }
 }
